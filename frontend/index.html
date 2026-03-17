@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="AI-Powered Predictive Maintenance Dashboard — Real-time equipment monitoring, health prediction, and anomaly detection.">
+    <title>Predictive Maintenance Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</head>
+
+<body>
+    <!-- Premium Background Effects -->
+    <div class="glass-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+    <!-- Navigation Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-box">
+                <ion-icon name="construct-outline"></ion-icon>
+            </div>
+            <div class="sidebar-title-group">
+                <h2>PREDICTIVE</h2>
+                <p>Maintenance System</p>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li>
+                <a href="#" class="nav-item active" data-module="dashboard">
+                    <span class="nav-icon"><ion-icon name="grid-outline"></ion-icon></span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-dropdown">
+                <a href="#" class="nav-item" onclick="toggleDropdown(event, 'equipment')">
+                    <span class="nav-icon"><ion-icon name="settings-outline"></ion-icon></span>
+                    <span class="nav-text">Equipment</span>
+                    <span class="dropdown-arrow"><ion-icon name="chevron-down-outline"></ion-icon></span>
+                </a>
+                <ul class="dropdown-menu" id="equipment-dropdown">
+                    <li><a href="#" class="nav-subitem" data-module="equipment-list">Equipment List</a></li>
+                    <li><a href="#" class="nav-subitem" data-module="equipment-add">Add Equipment</a></li>
+                </ul>
+            </li>
+            <li class="nav-dropdown">
+                <a href="#" class="nav-item" onclick="toggleDropdown(event, 'maintenance')">
+                    <span class="nav-icon"><ion-icon name="build-outline"></ion-icon></span>
+                    <span class="nav-text">Maintenance</span>
+                    <span class="dropdown-arrow"><ion-icon name="chevron-down-outline"></ion-icon></span>
+                </a>
+                <ul class="dropdown-menu" id="maintenance-dropdown">
+                    <li><a href="#" class="nav-subitem" data-module="maintenance-schedule">Schedule</a></li>
+                    <li><a href="#" class="nav-subitem" data-module="maintenance-history">History</a></li>
+                </ul>
+            </li>
+            <li class="nav-dropdown">
+                <a href="#" class="nav-item" onclick="toggleDropdown(event, 'alerts')">
+                    <span class="nav-icon"><ion-icon name="notifications-outline"></ion-icon></span>
+                    <span class="nav-text">Alerts</span>
+                    <span class="alert-badge" id="alertBadge" style="display: none;">0</span>
+                    <span class="dropdown-arrow"><ion-icon name="chevron-down-outline"></ion-icon></span>
+                </a>
+                <ul class="dropdown-menu" id="alerts-dropdown">
+                    <li><a href="#" class="nav-subitem" data-module="alerts-active">Active</a></li>
+                    <li><a href="#" class="nav-subitem" data-module="alerts-history">History</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="#" class="nav-item" data-module="settings">
+                    <span class="nav-icon"><ion-icon name="options-outline"></ion-icon></span>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <!-- <button class="menu-toggle" id="menuToggle">☰</button> -->
+
+
+                <h1 id="pageTitle">🔧Predictive Maintenance</h1>
+                <p id="connectionStatus" class="connection-status">Checking connection...</p>
+            </div>
+            <div class="header-controls">
+                <select id="equipmentSelect" class="equipment-select">
+                    <option value="PUMP-002">PUMP-002 (Centrifugal Pump)</option>
+                    <option value="COMP-003">COMP-003 (Air Compressor)</option>
+                    <option value="TURB-004">MOTOR-004 (Electric Motor)</option>
+                    <option value="BEAR-005">MOTOR-005 (Jet Pump)</option>
+                    <option value="GEAR-006">GEAR-006 (Gearpump)</option>
+                    <option value="FAN-007">FAN-007 (Industrial Fan)</option>
+                    <option value="VALV-008">VALV-008 (Valveless Pump)</option>
+                </select>
+                <button id="refreshBtn" class="btn btn-primary">Refresh</button>
+                <button id="trainModelsBtn" class="btn btn-secondary">Train Models</button>
+                <button id="generateDataBtn" class="btn btn-secondary" style="display: none;">Generate Data</button>
+            </div>
+        </header>
+
+        <!-- Module Containers -->
+        <div class="modules-container">
+            <!-- Dashboard Module -->
+            <div id="module-dashboard" class="module active">
+
+                <!-- Status Cards -->
+                <div class="status-cards">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Health Status</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="health-score" id="healthScore">--</div>
+                            <div class="health-status" id="healthStatus">--</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="healthProgress"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Remaining Useful Life</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="rul-value" id="rulValue">--</div>
+                            <div class="rul-label">hours</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Anomaly Status</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="anomaly-indicator" id="anomalyIndicator">
+                                <span class="anomaly-icon">✓</span>
+                                <span class="anomaly-text">Normal</span>
+                            </div>
+                            <div class="anomaly-score" id="anomalyScore">--</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Recent Anomalies</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="anomaly-count" id="anomalyCount">0</div>
+                            <div class="anomaly-label">in last 24 hours</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-section">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Sensor Trends (Last 7 Days)</h3>
+                        </div>
+                        <canvas id="trendsChart"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Health Score Over Time</h3>
+                        </div>
+                        <canvas id="healthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Data Tables -->
+                <div class="tables-section">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Recent Sensor Readings</h3>
+                            <button id="loadMoreBtn" class="btn btn-small">Load More</button>
+                        </div>
+                        <table id="sensorTable">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Temperature</th>
+                                    <th>Vibration</th>
+                                    <th>Pressure</th>
+                                    <th>Humidity</th>
+                                    <th>RPM</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sensorTableBody">
+                                <tr>
+                                    <td colspan="6" style="text-align:center; color: var(--text-secondary);">Click
+                                        <strong>Refresh</strong> to load sensor data.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- Equipment List Module -->
+            <div id="module-equipment-list" class="module">
+                <div class="module-header">
+                    <h2>Equipment List</h2>
+                    <button class="btn btn-primary" onclick="showModule('equipment-add')">+ Add Equipment</button>
+                </div>
+                <div class="equipment-grid" id="equipmentGrid">
+                    <div class="loading">Loading equipment...</div>
+                </div>
+            </div>
+
+            <!-- Add Equipment Module -->
+            <div id="module-equipment-add" class="module">
+                <div class="module-header">
+                    <h2>Add New Equipment</h2>
+                    <button class="btn btn-secondary" onclick="showModule('equipment-list')">← Back</button>
+                </div>
+                <div class="form-container">
+                    <form id="addEquipmentForm" class="premium-form">
+                        <div class="form-grid">
+                            <!-- Section 1: Basic Information -->
+                            <div class="form-section">
+                                <div class="section-header">
+                                    <ion-icon name="information-circle-outline"></ion-icon>
+                                    <h3>Basic Information</h3>
+                                </div>
+                                <div class="form-group">
+                                    <label for="eqId"><ion-icon name="id-card-outline"></ion-icon> Equipment ID</label>
+                                    <input type="text" id="eqId" required placeholder="e.g., EQ-001">
+                                    <span class="help-text">Unique identification for the unit</span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="eqName"><ion-icon name="pricetag-outline"></ion-icon> Equipment
+                                        Name</label>
+                                    <input type="text" id="eqName" required placeholder="e.g., Main Motor Pump">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="eqType"><ion-icon name="list-outline"></ion-icon> Type</label>
+                                        <div class="select-wrapper">
+                                            <select id="eqType" required>
+                                                <option value="" disabled selected>Select...</option>
+                                                <option value="MOTOR">Motor</option>
+                                                <option value="PUMP">Pump</option>
+                                                <option value="COMP">Compressor</option>
+                                                <option value="TURB">Turbine</option>
+                                                <option value="MOTOR">Jet</option>
+                                                <option value="GEAR">Gearpump</option>
+                                                <option value="FAN">Fan</option>
+                                                <option value="VALV">Valveless</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="eqLocation"><ion-icon name="location-outline"></ion-icon>
+                                            Location</label>
+                                        <input type="text" id="eqLocation" placeholder="Factory Floor A">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="eqManufacturer"><ion-icon name="business-outline"></ion-icon>
+                                            Manufacturer</label>
+                                        <input type="text" id="eqManufacturer" placeholder="Siemens">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="eqModel"><ion-icon name="barcode-outline"></ion-icon> Model</label>
+                                        <input type="text" id="eqModel" placeholder="XYZ-123">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="eqInstallDate"><ion-icon name="calendar-outline"></ion-icon>
+                                        Installation Date</label>
+                                    <input type="date" id="eqInstallDate">
+                                </div>
+                            </div>
+
+                            <!-- Section 2: Operational Thresholds -->
+                            <div class="form-section">
+                                <div class="section-header">
+                                    <ion-icon name="speedometer-outline"></ion-icon>
+                                    <h3>Operational Thresholds</h3>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="eqMinTemp">Min Temp (°C)</label>
+                                        <input type="number" id="eqMinTemp" value="40" step="0.1">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="eqMaxTemp">Max Temp (°C)</label>
+                                        <input type="number" id="eqMaxTemp" value="70" step="0.1">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="eqMinVib">Min Vibration</label>
+                                        <input type="number" id="eqMinVib" value="0.2" step="0.01">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="eqMaxVib">Max Vibration</label>
+                                        <input type="number" id="eqMaxVib" value="0.5" step="0.01">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="eqMinPress">Min Pressure</label>
+                                        <input type="number" id="eqMinPress" value="0" step="0.1">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="eqMaxPress">Max Pressure</label>
+                                        <input type="number" id="eqMaxPress" value="0" step="0.1">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="eqNormalRpm"><ion-icon name="sync-outline"></ion-icon> Normal
+                                        Operational RPM</label>
+                                    <input type="number" id="eqNormalRpm" value="1500">
+                                </div>
+
+                                <div class="section-header" style="margin-top: 25px;">
+                                    <ion-icon name="settings-outline"></ion-icon>
+                                    <h3>Additional Settings</h3>
+                                </div>
+                                <div class="checkbox-grid">
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" id="eqIsActive" checked>
+                                        <span class="checkmark"></span>
+                                        <span class="label-text">Set as Active Unit</span>
+                                    </label>
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" id="eqIsCritical">
+                                        <span class="checkmark"></span>
+                                        <span class="label-text">Critical Asset</span>
+                                    </label>
+                                </div>
+
+                                <div class="form-tip" style="margin-top: 20px;">
+                                    <ion-icon name="bulb-outline"></ion-icon>
+                                    <span>Thresholds help the AI detect anomalies more accurately.</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="reset" class="btn btn-secondary">
+                                <ion-icon name="refresh-outline"></ion-icon> Reset Form
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <ion-icon name="add-circle-outline"></ion-icon> Add Equipment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Maintenance Schedule Module -->
+            <div id="module-maintenance-schedule" class="module">
+                <div class="module-header">
+                    <h2>Maintenance Schedule</h2>
+                    <button class="btn btn-primary" onclick="showAddMaintenanceForm()">+ Schedule Maintenance</button>
+                </div>
+                <div id="maintenanceScheduleContent">
+                    <div class="loading">Loading schedule...</div>
+                </div>
+            </div>
+
+            <!-- Maintenance History Module -->
+            <div id="module-maintenance-history" class="module">
+                <div class="module-header">
+                    <h2>Maintenance History</h2>
+                </div>
+                <div id="maintenanceHistoryContent">
+                    <div class="loading">Loading history...</div>
+                </div>
+            </div>
+
+            <!-- Active Alerts Module -->
+            <div id="module-alerts-active" class="module">
+                <div class="module-header">
+                    <h2>Active Alerts</h2>
+                    <button class="btn btn-secondary" onclick="refreshAlerts()">Refresh</button>
+                </div>
+                <div id="activeAlertsContent">
+                    <div class="loading">Loading alerts...</div>
+                </div>
+            </div>
+
+            <!-- Alert History Module -->
+            <div id="module-alerts-history" class="module">
+                <div class="module-header">
+                    <h2>Alert History</h2>
+                </div>
+                <div id="alertHistoryContent">
+                    <div class="loading">Loading alert history...</div>
+                </div>
+            </div>
+
+
+            <!-- Settings Module -->
+            <div id="module-settings" class="module">
+                <div class="module-header">
+                    <h2>Settings</h2>
+                </div>
+                <div id="settingsContent">
+                    <div class="loading">Loading settings...</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p>Processing...</p>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Modal for Add Maintenance -->
+    <div id="maintenanceModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Schedule Maintenance</h2>
+            <form id="maintenanceForm">
+                <div class="form-group">
+                    <label>Equipment</label>
+                    <select id="maintEquipment" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Maintenance Type</label>
+                    <select id="maintType" required>
+                        <option value="preventive">Preventive</option>
+                        <option value="corrective">Corrective</option>
+                        <option value="predictive">Predictive</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Scheduled Date</label>
+                    <input type="datetime-local" id="maintDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="maintDescription" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Schedule</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="modules.js"></script>
+</body>
+
+</html>

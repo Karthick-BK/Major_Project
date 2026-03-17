@@ -1,0 +1,32 @@
+{
+    "include": [
+        "."
+    ],
+    "exclude": [
+        "**/__pycache__",
+        "**/venv",
+        "**/.venv",
+        "**/node_modules",
+        "**/.*"
+    ],
+    "venvPath": ".",
+    "venv": "venv",
+    "pythonVersion": "3.10",
+    "pythonPlatform": "Windows",
+    "typeCheckingMode": "basic",
+    "reportCallIssue": false,
+    "reportArgumentType": false,
+    "reportOptionalMemberAccess": "warning",
+    "executionEnvironments": [
+        {
+            "root": ".",
+            "pythonVersion": "3.10",
+            "pythonPlatform": "Windows",
+            "python": "venv/Scripts/python.exe",
+            "extraPaths": [
+                ".",
+                "venv/Lib/site-packages"
+            ]
+        }
+    ]
+}
